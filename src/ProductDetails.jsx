@@ -5,7 +5,10 @@ function ProductDetails({ products }) {
   const product = products.find(
     (item) => item.id === Number(productId)
   )
- return (
+
+  if (!product) return <p className="m-4">Product not found</p>
+
+  return (
     <div className="container mt-4">
       <div className="card">
         <div className="card-body">

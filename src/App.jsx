@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import './App.css'
 import Header from './Header'
 import Dashboard from './Dashboard'
@@ -8,17 +8,49 @@ import ProductDetails from './ProductDetails'
 
 function App() {
   // Restore the login after a page reload
-  const [userName, setUserName] = useState(() => sessionStorage.getItem('userName') ?? '')
+  const [userName, setUserName] = useState(() => localStorage.getItem('userName') ?? '')
   const isLoggedIn = userName !== ''
 
+  // products list
+  const [products, setProducts] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    if (!isLoggedIn) return
+
+    async function loadProducts() {
+      try {
+        const response = await fetch('https://dummyjson.com/products')
+        if (!response.ok) throw new Error('Request failed')
+        const data = await response.json()
+
+        // The API returns { products: [...] } and calls the name "title"
+        setProducts(data.products.map((item) => ({
+          id: item.id,
+          name: item.title,
+          price: item.price,
+        })))
+        setError('')
+      } catch {
+        setError('Could not load products')
+      } finally {
+        setLoading(false)
+      }
+    }
+
+    loadProducts()
+  }, [isLoggedIn])
 
   function handleLogout() {
-    sessionStorage.removeItem('userName')
+    localStorage.removeItem('userName')
     setUserName('')
+    setLoading(true)
+    setError('')
   }
 
   function handleLogin(name) {
-    sessionStorage.setItem('userName', name)
+    localStorage.setItem('userName', name)
     setUserName(name)
   }
 
@@ -31,43 +63,32 @@ function App() {
     )
   }
 
-  const productList = [
-    {
-      id : 1,
-      name : "Product 1",
-      price : 100
-    },
-    {
-      id : 2,
-      name : "Product 2",
-      price : 200       
-    }
-    ,
-    {
-      id : 3,
-      name : "Product 3",
-      price : 300       
-    }
-  ]
-
-
   return (
     <>
       <Header onLogout={handleLogout} userName={userName} />
-    <Routes>
-      <Route path="/" element={<Navigate to="/Dashboard" replace />} />
-      <Route path="/Login" element={<Navigate to="/Dashboard" replace />} />
 
-      <Route
-        path="/Dashboard"
-        element={<Dashboard products={productList} />}
-      />
+      {loading ? (
+        <p className="m-4">Loading products...</p>
+      ) : error ? (
+        <div className="alert alert-danger m-4">{error}</div>
+      ) : (
+        <Routes>
+          <Route path="/" element={<Navigate to="/Dashboard" replace />} />
+          <Route path="/Login" element={<Navigate to="/Dashboard" replace />} />
 
-      <Route
-        path="/products/:productId"
-        element={<ProductDetails products={productList} />}
-      />
-    </Routes>
+          <Route
+            path="/Dashboard"
+            element={<Dashboard products={products} />}
+          />
+
+          <Route
+            path="/products/:productId"
+            element={<ProductDetails products={products} />}
+          />
+
+          <Route path="*" element={<Navigate to="/Dashboard" replace />} />
+        </Routes>
+      )}
     </>
   )
 }

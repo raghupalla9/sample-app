@@ -1,21 +1,19 @@
-import { useState } from 'react';
-import { useNavigate } from "react-router-dom";
+import { useState, useContext } from 'react';
+import { AuthContext } from "./AuthContext";
 
 function Login({ handleLogin }) {
     const [userName, setUserName] = useState('')
     const [password, setPassword] = useState('')
-
-    const navigate = useNavigate();
+    const [error, setError] = useState('')
+    const { login } = useContext(AuthContext);
 
     function handleSubmit(e) {
         e.preventDefault();
 
-        // Demo credentials
-        if (userName === "admin" && password === "12345") {
+        if (login(userName, password)) {
             handleLogin(userName);
-            navigate("/Dashboard");
         } else {
-            alert("Invalid username or password");
+            setError('Invalid username or password');
         }
     }
 
@@ -37,6 +35,7 @@ function Login({ handleLogin }) {
         value={password}
         onChange={(event) => setPassword(event.target.value)}
       />
+            {error && <div className="alert alert-danger mb-0" role="alert">{error}</div>}
             <button type="submit" className="btn login-button btn-primary">
                 Login
             </button>
