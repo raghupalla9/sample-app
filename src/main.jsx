@@ -6,12 +6,15 @@ import 'bootstrap/dist/js/bootstrap.bundle.min.js'
 import './index.css'
 import App from './App.jsx'
 import { AuthProvider } from './AuthContext.jsx'
+import CartProvider from './CartProvider.jsx'
 
 createRoot(document.getElementById('root')).render(
  <StrictMode>
     <BrowserRouter>
     <AuthProvider>
-      <App />
+      <CartProvider>
+        <App />
+      </CartProvider>
     </AuthProvider>
     </BrowserRouter>
   </StrictMode>,

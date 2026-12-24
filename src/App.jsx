@@ -1,10 +1,12 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useContext } from 'react'
 import './App.css'
 import Header from './Header'
 import Dashboard from './Dashboard'
 import Login from './Login'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import ProductDetails from './ProductDetails'
+import Cart from './Cart'
+import { CartContext } from './CartProvider'
 
 function App() {
   // Restore the login after a page reload
@@ -15,6 +17,8 @@ function App() {
   const [products, setProducts] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+
+  const { clearCart } = useContext(CartContext)
 
   useEffect(() => {
     if (!isLoggedIn) return
@@ -30,6 +34,8 @@ function App() {
           id: item.id,
           name: item.title,
           price: item.price,
+          description: item.description,
+          image: item.thumbnail,
         })))
         setError('')
       } catch {
@@ -47,6 +53,7 @@ function App() {
     setUserName('')
     setLoading(true)
     setError('')
+    clearCart()
   }
 
   function handleLogin(name) {
@@ -84,6 +91,11 @@ function App() {
           <Route
             path="/products/:productId"
             element={<ProductDetails products={products} />}
+          />
+
+          <Route
+            path="/cart"
+            element={<Cart />}
           />
 
           <Route path="*" element={<Navigate to="/Dashboard" replace />} />
